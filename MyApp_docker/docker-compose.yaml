@@ -1,0 +1,40 @@
+# docker-compose.yml
+
+services:
+  mongodb:
+    image: mongo:7
+    container_name: mongodb
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_DATABASE: gestor-tickets
+    volumes:
+      - mongodb_data:/data/db
+    ports:
+      - "27017:27017"
+
+  backend:
+    build: ./server
+    container_name: gestor-backend
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    environment:
+      MONGODB_URI: mongodb://mongodb:27017/gestor-tickets
+      PORT: 3001
+    depends_on:
+      - mongodb
+    volumes:
+      - ./server:/app/server
+      - /app/server/node_modules
+
+  frontend:
+    build: .
+    container_name: gestor-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+volumes:
+  mongodb_data:
